@@ -1,0 +1,72 @@
+/* إحساس تطبيق */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+#app{scrollbar-width:none}
+#app::-webkit-scrollbar{display:none}
+button:active{transform:scale(.97)}
+
+.screen.h-home{direction:rtl;height:100%;min-height:0;overflow:auto;background:#f1edfc;display:flex;flex-direction:column;gap:7px;padding:0 0 8px;font-size:12.5px;line-height:1.35}
+.h-home>*{flex:none}
+
+/* الشريط العلوي */
+.h-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:linear-gradient(135deg,#5b34ad,#3f2191);color:#fff}
+.h-name{flex:1;font-size:14px;white-space:nowrap}
+.h-chip{background:#ffffff26;border-radius:14px;padding:2px 8px;font-size:12px;font-weight:bold;white-space:nowrap}
+.h-lv{background:#ffc94d;color:#4c2a92;border-radius:9px;padding:1px 7px;font-size:11px;font-weight:bold}
+.h-ic{width:28px;height:28px;padding:0;font-size:14px;background:#ffffff26;border-radius:9px}
+
+/* الصورة تأخذ المساحة المتبقية */
+.h-scene{flex:1 1 0;min-height:80px;position:relative;margin:0 8px;border-radius:16px;overflow:hidden;background:linear-gradient(#d8cdf6,#c4b4ee)}
+.h-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.h-lvcard{position:absolute;top:6px;right:6px;width:118px;background:#fffffff2;border-radius:12px;padding:6px 8px;font-size:11px;box-shadow:0 2px 8px #0003}
+.h-lvcard>b,.h-lvcard small{display:none}
+.h-xp{height:6px;border-radius:4px;background:#e3dcf8;overflow:hidden;margin:3px 0}
+.h-xp i{display:block;height:100%;background:#7c52d6}
+
+/* الإحصاءات */
+.h-stats{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin:0 8px}
+.h-st{background:#fff;border-radius:12px;padding:5px 2px;text-align:center;box-shadow:0 2px 6px #4c2a9218}
+.h-st span{display:block;font-size:10px;color:#6f64a0;white-space:nowrap}
+.h-st b{font-size:16px}
+.h-st.main{background:#dcf7e8;border:2px solid #2f9e78}
+.h-st.main b{color:#1f7a58;font-size:21px}
+
+/* المريض الحالي */
+.h-card{background:#fff;border-radius:16px;margin:0 8px;padding:8px 10px;box-shadow:0 2px 10px #4c2a9222}
+.h-mode{display:flex;align-items:center;justify-content:space-between;font-weight:bold;font-size:12px;margin-bottom:5px}
+.h-mc{width:auto;padding:2px 9px;font-size:11px;border-radius:10px;background:#ede7ff;color:#5b34ad}
+.h-cur{display:flex;gap:10px;align-items:center}
+.h-cur>div{flex:1;min-width:0}
+.h-cur h3{font-size:15px}
+.h-cur p{font-size:12px;color:#5d5580;margin:2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.h-go{margin-top:7px;padding:8px;font-size:14px;border-radius:12px}
+.h-hint{display:block;margin-top:3px;font-size:10px;color:#776da0;text-align:center}
+.h-pat{font-size:10px;color:#6f64a0}
+.h-pb{height:6px;border-radius:4px;background:#e3dcf8;overflow:hidden;margin-top:2px}
+.h-pb i{display:block;height:100%;background:#ee9a2d}
+
+/* المنتظرون */
+.h-wbox{margin:0 8px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px #4c2a9222}
+.h-wt{background:linear-gradient(135deg,#6a41c2,#4c2a92);color:#fff;padding:5px 10px;font-weight:bold;font-size:12px}
+.h-wgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px}
+.h-wc{display:flex;align-items:center;gap:6px;background:#f5f2ff;border-radius:11px;padding:4px;min-width:0}
+.h-wc>div{flex:1;min-width:0}
+.h-wc b{font-size:12px}
+.h-wc small{display:block;color:#d4570f;font-size:11px}
+
+/* الأزرار السفلية */
+.h-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 8px}
+.h-nav button{position:relative;height:58px;padding:2px;background:#fff;color:#4c2a92;font-size:11px;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px #4c2a9222;border-radius:12px}
+.h-nav button.hot{background:linear-gradient(135deg,#ffae45,#ee7d14);color:#fff}
+.h-nav i{display:block;font-style:normal;font-size:20px}
+.h-nav em{position:absolute;top:-5px;left:-3px;min-width:17px;height:17px;border-radius:9px;background:#e11d48;color:#fff;font-style:normal;font-size:10px;line-height:17px}
+
+/* صور المرضى */
+.ph{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border-radius:11px;overflow:hidden;background:#d9cff7;font-size:20px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.h-cur .ph{width:68px;height:68px;border-radius:16px;font-size:32px}
+.side .ph{width:80px;height:80px;border-radius:18px}
+.msg .ph{width:38px;height:38px;border-radius:50%;font-size:20px}
+
+@media (max-height:680px){.h-hint{display:none}.h-scene{min-height:60px}} 
