@@ -1,15 +1,93 @@
-// ===== Pharmacy Legends: home.js (نسخة 3) - يستبدل home.js القديم =====
+
+// ===== Pharmacy Legends: home.js (نسخة 3) =====
 addEventListener('error', e => {
+  if (/ResizeObserver/.test(e.message || '')) return;
   const b = document.createElement('div');
   b.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#e11d48;color:#fff;padding:6px;font-size:12px;z-index:99;direction:ltr';
   b.textContent = '⚠ ' + e.message + ' (' + String(e.filename || '').split('/').pop() + ':' + e.lineno + ')';
   document.body.appendChild(b);
 });
-document.head.insertAdjacentHTML('beforeend', '<style>.h-wc{cursor:pointer}.h-wc:active{background:#e6dcfb}.urg{display:inline-block;font-size:10px;font-weight:bold;border-radius:8px;padding:0 6px;color:#fff}.u3{background:#e11d48}.u2{background:#ee7d14}.u1{background:#2f9e78}#toast{position:fixed;top:8px;left:50%;transform:translateX(-50%);background:#24184a;color:#fff;padding:6px 12px;border-radius:12px;font-size:12px;z-index:99}</style>');
-// تحميل التنسيق المتجاوب + حواف آمنة للجوالات
-document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="responsive.css?v=3">');
-(() => { const m = document.querySelector('meta[name=viewport]'); if (m && !/viewport-fit/.test(m.content)) m.content += ',viewport-fit=cover'; })();
-// ضبط التكبير والتخطيط حسب حجم الشاشة (يتحدث مع تغيير الحجم أو الدوران)
+
+document.head.insertAdjacentHTML('beforeend', `<style>
+.h-wc{cursor:pointer}
+.h-wc:active{background:#e6dcfb}
+.urg{display:inline-block;font-size:10px;font-weight:bold;border-radius:8px;padding:0 6px;color:#fff}
+.u3{background:#e11d48}
+.u2{background:#ee7d14}
+.u1{background:#2f9e78}
+
+/* إشعارات Pharmacy Shift */
+#toast{
+  position:fixed;
+  top:calc(12px + env(safe-area-inset-top,0px));
+  left:50%;
+  transform:translate(-50%,-18px);
+  width:min(92%,360px);
+  box-sizing:border-box;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 15px;
+  border-radius:18px;
+  background:#fff;
+  color:#24184a;
+  box-shadow:0 8px 28px #160b3b35;
+  border:1px solid #eee7ff;
+  direction:rtl;
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .25s,transform .25s,visibility .25s;
+  font-family:system-ui,sans-serif;
+  pointer-events:none;
+}
+#toast.show{
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%,0);
+}
+#toast .t-ic{
+  width:43px;
+  height:43px;
+  flex:none;
+  border-radius:14px;
+  display:grid;
+  place-items:center;
+  font-size:23px;
+  background:#f1edfc;
+}
+#toast .t-content{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+}
+#toast .t-title{
+  font-size:11px;
+  font-weight:800;
+  color:#786a9f;
+}
+#toast .t-msg{
+  font-size:13px;
+  font-weight:700;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+#toast.patient-leave{border-right:5px solid #e54868}
+#toast.patient-leave .t-ic{background:#ffe8ed}
+#toast.rep-arrive,#toast.rep-return{border-right:5px solid #269b75}
+#toast.rep-arrive .t-ic,#toast.rep-return .t-ic{background:#e4f7ef}
+#toast.rep-leave{border-right:5px solid #e58a35}
+#toast.rep-leave .t-ic{background:#fff1df}
+</style>`);
+
+document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="responsive.css?v=5">');
+
+(() => {
+  const m = document.querySelector('meta[name=viewport]');
+  if (m && !/viewport-fit/.test(m.content)) m.content += ',viewport-fit=cover';
+})();
+
 function fitUI() {
   const W = innerWidth, H = innerHeight, wide = W / H >= 1.2;
   const z = Math.max(1, Math.min(4, W / (wide ? 900 : 440), H / (wide ? 440 : 640)));
@@ -21,11 +99,56 @@ function fitUI() {
 }
 addEventListener('resize', fitUI);
 fitUI();
-function toast(t) {
+
+// ===== نظام الإشعارات الجديد =====
+function toast(t, type = 'normal') {
   let e = document.getElementById('toast');
-  if (!e) { e = document.createElement('div'); e.id = 'toast'; document.body.appendChild(e); }
-  e.textContent = t; e.hidden = false;
-  clearTimeout(toast.t); toast.t = setTimeout(() => e.hidden = true, 2500);
+
+  if (!e) {
+    e = document.createElement('div');
+    e.id = 'toast';
+    document.body.appendChild(e);
+  }
+
+  const styles = {
+    'patient-leave': ['😤', 'مريض غادر الصيدلية'],
+    'rep-arrive': ['🤝', 'وصول مندوب جديد'],
+    'rep-return': ['↩️', 'عودة المندوب'],
+    'rep-leave': ['🚶', 'مغادرة المندوب'],
+    'rep': ['💼', 'إشعار المندوب'],
+    'normal': ['🔔', 'تنبيه']
+  };
+
+  const [icon, title] = styles[type] || styles.normal;
+
+  e.className = type;
+  e.classList.remove('show');
+  e.replaceChildren();
+
+  const ic = document.createElement('span');
+  ic.className = 't-ic';
+  ic.textContent = icon;
+
+  const content = document.createElement('span');
+  content.className = 't-content';
+
+  const heading = document.createElement('span');
+  heading.className = 't-title';
+  heading.textContent = title;
+
+  const msg = document.createElement('span');
+  msg.className = 't-msg';
+  msg.textContent = t;
+
+  content.append(heading, msg);
+  e.append(ic, content);
+
+  requestAnimationFrame(() => e.classList.add('show'));
+
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => {
+    e.classList.remove('show');
+  }, 2800);
 }
 
 // ---- أدوية وحالات جديدة ----
@@ -145,11 +268,11 @@ const NEW = [
 }
 ];
 
-// ---- الطابور: cases صارت هي قائمة الانتظار ----
-const pool = cases.splice(0).concat(NEW);          // القوالب
+// ---- الطابور ----
+const pool = cases.splice(0).concat(NEW);
 const URG = { 'صداع': 1, 'كحة': 2, 'انسداد أنف': 1 };
-const WAIT = { 1: 170, 2: 110, 3: 70 };            // ثواني قبل ما يزهق ويمشي
-const DAY_N = 8;                                   // عدد مرضى اليوم
+const WAIT = { 1: 170, 2: 110, 3: 70 };
+const DAY_N = 8;
 let spawned = 0, uid = 0, bag = [], showAll = false;
 const clamp = v => Math.max(0, Math.min(100, v));
 
@@ -164,7 +287,6 @@ function spawn() {
 }
 function fill() { while (cases.length < 3 && spawn()); }
 
-// صور المرضى: p1.jpg ... p11.jpg (أو png / webp) جنب index.html، والإيموجي يظهر لو الصورة ناقصة
 function phx(i) {
   const x = ['jpg', 'png', 'webp', 'jpeg'], k = +i.dataset.k + 1;
   if (k < x.length) { i.dataset.k = k; i.src = 'p' + i.dataset.n + '.' + x[k]; } else i.remove();
@@ -183,6 +305,7 @@ const wc = (p, i) => `<div class="h-wc" onclick="choose(${i})">${avatar(p)}<div>
 
 function setMode(t) { G.train = t; save(); home(); }
 function toggleAll() { showAll = !showAll; home(); }
+
 document.head.insertAdjacentHTML('beforeend', '<style>.h-seg{display:grid;grid-template-columns:1fr 1fr;margin:0 8px;background:#e3dcf8;border-radius:14px;padding:3px}.h-seg button{background:transparent;color:#5b34ad;border-radius:11px;padding:5px 4px;font-size:13px;line-height:1.25;box-shadow:none}.h-seg button.on{background:linear-gradient(135deg,#7650cf,#4c2a92);color:#fff;box-shadow:0 2px 6px #4c2a9244}.h-seg small{display:block;font-size:10px;font-weight:normal;opacity:.85}.h-all{display:block;width:calc(100% - 12px);margin:0 6px 6px;background:#ede7ff;color:#5b34ad;font-size:12px}</style>');
 
 function choose(i) {
@@ -191,7 +314,6 @@ function choose(i) {
   start();
 }
 
-// ---- شاشة النتيجة الجديدة: مختصرة وبزر واحد يرجعك للمنتظرين ----
 document.head.insertAdjacentHTML('beforeend', '<style>.rs{direction:rtl;background:#f1edfc}.rs-body{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px;width:100%;max-width:560px;margin:0 auto}.rs-hero{border-radius:20px;padding:16px 12px;text-align:center;color:#fff;box-shadow:0 4px 14px #4c2a9233}.rs-hero.ok{background:linear-gradient(135deg,#45b592,#217a60)}.rs-hero.mid{background:linear-gradient(135deg,#ffad3d,#e9760f)}.rs-hero.bad{background:linear-gradient(135deg,#f0506e,#b91c3c)}.rs-ic{font-size:44px;line-height:1.1}.rs-hero h2{font-size:20px;margin:4px 0 8px}.rs-pt{display:inline-flex;align-items:center;gap:8px;background:#ffffff26;border-radius:14px;padding:4px 10px;font-size:13px}.rs-chips{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin-top:10px}.rs-chips span{background:#ffffff33;border-radius:12px;padding:3px 10px;font-weight:bold;font-size:13px}.rs-warn{background:#fee2e2;color:#9f1239;border:1px solid #fecaca;border-radius:14px;padding:10px;font-size:13px}.rs-why{background:#fff;border-radius:14px;padding:10px 12px;font-size:13px;box-shadow:0 2px 8px #4c2a9218}.rs-det{background:#fff;border-radius:14px;padding:8px 12px;font-size:13px}.rs-det summary{font-weight:bold;color:#5b34ad;cursor:pointer}.rs-det p{margin:6px 0}.rs-foot{width:100%;max-width:560px;margin:0 auto;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px))}.rs-next{padding:12px;font-size:15px;border-radius:14px}#dlg{position:absolute;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:#24184a99;padding:20px}.dl-card{background:#fff;border-radius:20px;padding:18px 16px;max-width:340px;width:100%;text-align:center;box-shadow:0 10px 30px #0005;animation:dlpop .18s ease}@keyframes dlpop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}.dl-ic{font-size:38px;line-height:1.1}.dl-card h3{margin:6px 0 4px;color:#4c2a92}.dl-card p{color:#5d5580;font-size:13px;margin-bottom:14px}.dl-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}</style>');
 
 function result(change) {
@@ -232,8 +354,40 @@ function result(change) {
     ${missed.length || wrong.length ? `<details class="rs-det"><summary>📋 ليش؟ التفاصيل</summary>${det}</details>` : ''}
   </div><div class="rs-foot"><button class="rs-next ${end ? 'orange' : ''}" onclick="${end ? 'report()' : 'home()'}">${end ? '🌙 نهاية اليوم ›' : '👥 المنتظرون ›'}</button></div></div>`);
 }
+
 const _nextDay = nextDay;
 nextDay = function () { _nextDay(); spawned = 0; fill(); home(); };
+
+// ===== قسم عن المطور: ثابت =====
+document.head.insertAdjacentHTML('beforeend', `<style>
+.dev-card{background:#fff;border-radius:22px;padding:22px 18px;width:100%;max-width:340px;text-align:center;box-shadow:0 10px 30px #0005;animation:dlpop .18s ease}
+.dev-photo{width:120px;height:120px;margin:0 auto 12px;border-radius:50%;overflow:hidden;background:#eee8fc;border:4px solid #d8c9f5;display:flex;align-items:center;justify-content:center}
+.dev-photo img{width:100%;height:100%;object-fit:cover}
+.dev-name{font-size:21px;font-weight:bold;color:#4c2a92;margin:8px 0}
+.dev-bio{font-size:13px;color:#655b83;line-height:1.8;margin:6px 0 16px}
+.dev-close{width:100%;border-radius:12px;padding:10px}
+.h-about{font-size:16px!important}
+</style>`);
+
+function aboutDeveloper() {
+  const old = document.getElementById('dlg');
+  if (old) old.remove();
+
+  const d = document.createElement('div');
+  d.id = 'dlg';
+  d.innerHTML = `
+    <div class="dev-card">
+      <div class="dev-photo">
+        <img src="developer.jpg" alt="Amino Cure"
+          onerror="this.style.display='none';this.parentElement.innerHTML='👨‍💻';this.parentElement.style.fontSize='55px'">
+      </div>
+      <div class="dev-name">Amino Cure</div>
+      <div class="dev-bio">مطور تطبيق Pharmacy Shift</div>
+      <button class="dev-close" onclick="document.getElementById('dlg')?.remove()">إغلاق</button>
+    </div>`;
+  app.appendChild(d);
+  d.onclick = e => { if (e.target === d) d.remove(); };
+}
 
 home = function () {
   const list = cases.map((p, i) => [p, i]).filter(([p]) => !(s && p === c));
@@ -251,6 +405,7 @@ home = function () {
   show(`<div class="screen h-home">
     <div class="h-bar"><b class="h-name">Pharmacy Legends</b>
       <span class="h-lv">Lv.${lvl()}</span><span class="h-chip">⭐ ${G.xp}</span><span class="h-chip">🪙 ${G.coins}</span>
+      <button class="h-ic h-about" onclick="aboutDeveloper()" title="عن المطور">👨‍💻</button>
       <button class="h-ic" onclick="settings()">⚙️</button></div>
     <div class="h-scene"><img src="pharmacy.jpg" alt="" onerror="this.remove()">
       <div class="h-lvcard"><div>المستوى: ${lvl()}</div>
@@ -275,7 +430,7 @@ home = function () {
     </div></div>`);
 };
 
-// ---- الساعة: وصول مرضى جدد + نفاد الصبر ----
+// ---- الساعة ----
 let clock = 0;
 setInterval(() => {
   clock++;
@@ -290,7 +445,7 @@ setInterval(() => {
       cases.splice(i, 1);
       G.rep = clamp(repPct() - 5);
       G.day.left = (G.day.left || 0) + 1;
-      toast('😤 ' + p.name + ' زهق ومشى');
+      toast(p.name + ' زهج ومشى', 'patient-leave');
       save(); changed = true;
     }
   }
@@ -299,7 +454,7 @@ setInterval(() => {
   else cases.forEach(p => { const e = app.querySelector('i[data-p="' + p.id + '"]'); if (e) e.style.width = p.pat + '%'; });
 }, 1000);
 
-// ---- دوال shop.js (احتياط: تتعرف فقط لو shop.js ما اتحمل) ----
+// ---- دوال shop.js الاحتياطية ----
 if (typeof findDrug === 'undefined') {
   window.findDrug = id => drugs.find(d => d.id === id);
   window.cartTotal = () => Object.keys(s.cart).reduce((t, id) => t + findDrug(id).price * s.cart[id], 0);
@@ -327,7 +482,7 @@ if (typeof findDrug === 'undefined') {
   };
 }
 
-// ---- شاشة الأرفف والمخزون الجديدة (مستقلة عن shop.js و ui.js) ----
+// ---- شاشة الأرفف والمخزون ----
 document.head.insertAdjacentHTML('beforeend', '<style>#inv{display:flex;flex-direction:column;position:fixed;inset:0;z-index:60;background:#f1edfc;overflow:auto;direction:rtl;padding:8px;max-width:500px;margin:auto;font-size:13px}.iv-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.iv-top button{width:auto;padding:4px 12px}.iv-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}.iv-tabs button{padding:7px 2px;font-size:12px;background:#fff;color:#4c2a92;border:1px solid #c9b8f2}.iv-tabs button.on{background:#4c2a92;color:#fff}.iv-d{order:2;display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:8px;margin-bottom:6px}.iv-d>div{flex:1}.iv-d small{display:block;color:#6f64a0}.iv-d button{width:auto;padding:6px 10px;font-size:12px}.iv-c{width:10px;align-self:stretch;border-radius:5px}.iv-cart{order:1;position:sticky;top:0;z-index:2;margin-bottom:6px;background:#fff;border-radius:12px;padding:8px;box-shadow:0 -2px 10px #4c2a9233}.iv-go{margin-top:6px;background:linear-gradient(135deg,#45b592,#217a60)!important}#inv>*{flex:none}</style>');
 let itab = 'stock';
 function inv(t) {
@@ -363,7 +518,7 @@ shelves = () => inv('stock');
 openTab = t => inv(t);
 alerts = () => inv('alert');
 
-// ---- نوافذ التأكيد داخل اللعبة بدل نافذة المتصفح ----
+// ---- نوافذ التأكيد ----
 function ask2(icon, title, text, ok, okLabel) {
   const d = document.createElement('div');
   d.id = 'dlg';
@@ -382,11 +537,10 @@ dispense = () => {
   if (ids.length === 1 && ids[0] === c.correct) return counsel();
   ask2('💊', 'صرف العلاج', 'متأكد من صرف الأدوية دي للمريض؟', () => result(), 'نعم، اصرف');
 };
-settings = () => ask2('🔄', 'بداية جديدة', 'الحفظ الحالي بيتمسح وتبدأ اللعبة من الأول.',
+settings = () => ask2('🔄', 'بداية جديدة', 'الحفظ الحالي بيتمسح ويبدأ التطبيق من الأول.',
   () => { try { localStorage.removeItem('pl2'); } catch (e) {} location.reload(); }, 'ابدأ من جديد');
 window.alert = t => toast(t);
 
 G.idx = 0;
 fill();
 home();
- 
