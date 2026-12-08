@@ -114,4 +114,4 @@ function pay() {
   G.coins += total;
   G.day.sales += total;
   result(paid - total);
-    } 
+}
