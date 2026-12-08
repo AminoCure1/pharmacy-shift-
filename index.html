@@ -4,6 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>شفت الصيدليه</title>
+  <!-- معاينة مشاركة التطبيق -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="شفت الصيدلية | Pharmacy Shift">
+<meta property="og:description" content="عِش تجربة العمل داخل الصيدلية، واستقبل المرضى والمندوبين وطوّر مهاراتك الصيدلانية.">
+<meta property="og:image" content="https://رابط-موقعك/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:url" content="https://رابط-موقعك/">
+<meta property="og:site_name" content="Pharmacy Shift">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="شفت الصيدلية | Pharmacy Shift">
+<meta name="twitter:description" content="محاكي تجربة العمل داخل الصيدلية">
+<meta name="twitter:image" content="https://رابط-موقعك/icon-512.png">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
 <link rel="manifest" href="manifest.json">
@@ -30,7 +43,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 </style>
 </head>
 <body>
-<div id="splash"><img src="icon-192.png" alt=""><h1>شفت الصيدليه</h1><small>PHARMACY LEGENDS</small><i></i><q>﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾<small>سورة طه • الآية 114</small></q></div>
+<div id="splash"><img src="icon-192.png" alt=""><h1>شفت الصيدليه</h1><small>PHARMACY SHIFT</small><i></i><q>﴿وَقُل رَّبِّ زِدْنِي عِلْمًا﴾<small>سورة طه • الآية 114</small></q></div>
 <main id="app">تأكد من أسماء الملفات</main>
 <script src="drugs.js"></script>
 <script src="drugs2.js"></script>
@@ -40,11 +53,22 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-grad
 <script src="app.js"></script>
 <script src="ui.js"></script>
 <script src="home.js"></script>
+  <script src="cases2.js"></script>
+  <script src="rules.js"></script>
+  <script src="rx-data.js"></script>
+<script src="rx.js"></script>
+  <script src="rxfab.js"></script>
+<script src="casebuilder.js"></script>
 <script src="tutorial.js"></script>
 <script src="reps.js"></script>
 <script src="cart.js"></script>
 <script src="shelves.js"></script>
 <script src="pics.js"></script>
+  <script src="builder.js"></script>
+<script src="fridge.js"></script>
+  <script src="share.js"></script>
+  <script src="barcode.js"></script>
+  <script src="barcodefill.js"></script>
 <script>
 // 1) تسجيل التخزين للعمل بدون إنترنت
 if ('serviceWorker' in navigator) {
@@ -56,7 +80,7 @@ var ip;
 window.addEventListener('beforeinstallprompt', function (e) {
   e.preventDefault(); ip = e;
   var b = document.createElement('button');
-  b.textContent = '📲 ثبّت اللعبة';
+  b.textContent = '📲 ثبت التطبيق';
   b.style.cssText = 'position:fixed;bottom:12px;left:12px;z-index:99;padding:8px 14px;border:0;border-radius:12px;background:#ee7d14;color:#fff;font:bold 13px system-ui';
   b.onclick = function () { ip.prompt(); b.remove(); };
   document.body.appendChild(b);
@@ -67,27 +91,49 @@ var t0 = Date.now();
 function hideSplash() {
   var s = document.getElementById('splash');
   if (!s) return;
+
   s.classList.add('off');
-  setTimeout(function () { s.remove(); }, 600);
+
+  setTimeout(function () {
+    s.remove();
+    window.dispatchEvent(new Event('splashHidden'));
+  }, 600);
 }
+
 window.addEventListener('load', function () {
   setTimeout(hideSplash, Math.max(0, 1500 - (Date.now() - t0)));
 });
-setTimeout(hideSplash, 4000);   // احتياط لو تأخر التحميل
 
-// 4) اسم اللعبة في الشريط العلوي: بالعربي وبحجم يتناسب مع الشاشة الصغيرة فلا ينقطع
+setTimeout(hideSplash, 4000); // احتياط لو تأخر التحميل
+  // 4) تغيير اسم Pharmacy Legends إلى شفت الصيدليه
 function fixTitle() {
-  document.querySelectorAll('#app *').forEach(function (el) {
-    if (el.children.length || el.dataset.tt) return;
-    var t = el.textContent.trim();
-    if (t !== 'Pharmacy Legends' && t !== '...acy Legends') return;
-    el.dataset.tt = 1;
-    el.textContent = 'شفت الصيدليه';
-    el.style.cssText += ';font-size:clamp(11px,3.6vw,16px);white-space:nowrap;overflow:visible;text-overflow:clip;min-width:0;max-width:none';
-    if (el.parentElement) el.parentElement.style.minWidth = '0';
-  });
+  var appEl = document.getElementById('app');
+  if (!appEl) return;
+
+  var walker = document.createTreeWalker(appEl, NodeFilter.SHOW_TEXT);
+  var node;
+
+  while (node = walker.nextNode()) {
+    var t = node.textContent.trim();
+
+    if (t === 'Pharmacy Legends' || t === '...acy Legends') {
+      node.textContent = node.textContent.replace(t, 'شفت الصيدليه');
+
+      if (node.parentElement) {
+        node.parentElement.style.cssText +=
+          ';font-size:clamp(11px,3.6vw,16px);white-space:nowrap;overflow:visible;text-overflow:clip;min-width:0;max-width:none';
+
+        node.parentElement.parentElement.style.minWidth = '0';
+      }
+    }
+  }
 }
-new MutationObserver(fixTitle).observe(document.body, { childList: true, subtree: true });
+
+new MutationObserver(fixTitle).observe(
+  document.getElementById('app'),
+  { childList: true, subtree: true, characterData: true }
+);
+
 fixTitle();
 </script>
 </body>
