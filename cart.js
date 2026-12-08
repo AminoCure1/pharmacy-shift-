@@ -42,4 +42,3 @@ if (typeof inv === 'function') {
   const _invC = inv;
   inv = function (t) { _invC(t); beautifyCart(); };
 }
- 
