@@ -1,14 +1,17 @@
 // sw.js — يخزّن اللعبة على الجهاز لتعمل بدون إنترنت
-const V = 'pl-v2';   // غيّر الرقم (v3, v4...) كلما أضفت ملفات جديدة للقائمة
+const V = 'pl-v4';   // غيّر الرقم (v3, v4...) كلما أضفت ملفات جديدة للقائمة
 
 const FILES = [
   './', 'index.html', 'manifest.json',
   'style.css', 'home.css', 'responsive.css',
   'drugs.js', 'drugs2.js', 'cases.js', 'game.js', 'shop.js', 'app.js', 'ui.js',
-  'home.js', 'tutorial.js', 'reps.js', 'cart.js', 'shelves.js', 'pics.js',
-  'p1.jpg', 'p2.jpg', 'p3.jpg',
-  'r1.jpg', 'r2.jpg', 'r3.jpg', 'r4.jpg', 'r5.jpg', 'r6.jpg', 'r7.jpg',
-  'bg.jpg', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'
+  'home.js', 'cases2.js', 'rules.js', 'rx-data.js', 'rx.js',
+  'tutorial.js', 'reps.js', 'cart.js', 'shelves.js', 'pics.js','rxfab.js', 'casebuilder.js' ,'builder.js', 'fridge.js' ,'./share.js',
+  'p1.jpg', 'p2.jpg', 'p3.jpg', 'p4.jpg', 'p5.jpg', 'p6.jpg', 'p7.jpg', 'p8.jpg', 'p9.jpg', 'p10.jpg', 'p11.jpg',
+  'pharmacy.jpg', 'rx1.jpg', 'vitc.jpg',
+  'r1.jpg', 'r2.jpg', 'r3.jpg', 'r4.jpg', 'r5.jpg', 'r6.jpg', 'r7.jpg', 'p12.jpg' , 'p22.jpg',
+  'bg.jpg',
+  'd_para.jpg', 'd_ibu.jpg', 'd_diclo.jpg', 'd_asa.jpg', 'd_ome.jpg', 'd_amox.jpg', 'd_saline.jpg', 'd_pseudo.jpg', 'd_ors.jpg', 'd_lop.jpg', 'd_cet.jpg', 'd_parasyr.jpg', 'd_paradrop.jpg', 'd_ibusyr.jpg', 'd_amoxsyr.jpg', 'd_augsyr.jpg', 'd_augtab.jpg', 'd_cetsyr.jpg', 'd_lora.jpg', 'd_chlor.jpg', 'd_zincd.jpg', 'd_antacid.jpg', 'd_simet.jpg', 'd_salnose.jpg', 'd_nystd.jpg', 'd_albz.jpg', 'd_folic.jpg', 'd_iron.jpg', 'd_calc.jpg', 'd_vitd.jpg', 'd_mvsyr.jpg', 'icon-192.png', 'icon-512.png', 'icon-maskable.png'
 ];
 
 self.addEventListener('install', e => {
