@@ -43,7 +43,13 @@ repeating-linear-gradient(90deg,#a5dccf 0 13px,#f7f5ff 13px 17px,#c4b2f2 17px 34
 
 .body{flex:1;display:flex;gap:6px;padding:6px;min-height:0}
 .panel{background:#f9f7ff;border-radius:14px;padding:8px;overflow:auto;min-height:0}
-.side{width:96px;flex:none;text-align:center;font-size:12px}
+.side{
+  width:clamp(96px, 22vw, 116px);
+  flex:none;
+  text-align:center;
+  font-size:12px;
+  min-width:0;
+}
 .side .face{font-size:52px}
 .tag{background:#ffe0ea;color:#c0264b;border-radius:8px;margin:6px 0;font-weight:bold}
 .main{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
@@ -103,3 +109,105 @@ img.box{width:100%;object-fit:contain;border:0}
 .side .ava{width:72px;height:72px}
 .queue,.now{height:275px}
 .doc{height:calc(100% - 340px)}
+/* ===== زر الميزان داخل لوحة المريض ===== */
+.side .scl-b{
+  width:100%;
+  min-height:58px;
+  margin-top:10px;
+  padding:7px 4px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  border-radius:12px;
+  font-size:11px;
+  line-height:1.4;
+  white-space:normal;
+}
+
+.side .scl-b span{
+  display:block;
+  text-align:center;
+}
+
+/* الشاشات الصغيرة جداً */
+@media(max-width:360px){
+  .side{
+    width:88px;
+  }
+
+  .side .scl-b{
+    font-size:10px;
+    padding:6px 2px;
+  }
+}
+
+/* ===== ميزان الصيدلية: استجابة لجميع الشاشات ===== */
+#scl {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  padding: clamp(10px, 3vw, 26px);
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vh, 16px);
+}
+
+#scl > * {
+  width: min(100%, 560px);
+  max-width: 560px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+#scl svg {
+  display: block;
+  width: clamp(125px, 30vw, 220px);
+  max-width: 75%;
+  height: auto;
+  margin-inline: auto;
+}
+
+#scl img {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 380px) {
+  #scl {
+    padding: 8px;
+    gap: 7px;
+  }
+
+  #scl svg {
+    width: clamp(110px, 34vw, 150px);
+  }
+}
+
+@media (max-height: 500px) {
+  #scl {
+    justify-content: flex-start;
+    padding-top: 6px;
+    padding-bottom: 6px;
+    gap: 5px;
+  }
+
+  #scl svg {
+    width: clamp(90px, 18vh, 135px);
+  }
+}
+
+@media (min-width: 700px) {
+  #scl {
+    padding: 24px;
+  }
+}
