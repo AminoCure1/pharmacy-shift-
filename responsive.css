@@ -1,165 +1,591 @@
-/* ===== Pharmacy Legends: responsive.css (v2) =====
-   home.js بيحسب --z (نسبة التكبير) و --ew/--eh (المقاس الفعلي) حسب الشاشة،
-   وبيضيف class "wide" للشاشات العريضة (لابتوب، تابلت أفقي، موبايل أفقي). */
-:root{--z:1;--ew:100vw;--eh:100vh}
-body{overflow:hidden}
-#app{zoom:var(--z);width:var(--ew)!important;height:var(--eh)!important;max-width:none!important;margin:0!important;box-shadow:none}
-#app{position:relative}
-html #app>#inv{position:absolute;inset:0;width:auto;height:auto;max-width:none;margin:0;zoom:1;
-  padding:8px max(8px,calc((100% - 760px) / 2)) calc(8px + env(safe-area-inset-bottom,0px))}
 
-/* ---- هواتف صغيرة جداً ---- */
-@media (max-width:360px){
-  .screen.h-home{font-size:11.5px}
-  .h-name{font-size:12px}
-  .h-chip{padding:2px 6px;font-size:11px}
-  .h-nav button{font-size:10px}
-  .h-stats{gap:4px}
-  .h-st b{font-size:14px}.h-st.main b{font-size:18px}
+/* ===== Pharmacy Shift - Responsive Stable Layout ===== */
+
+:root {
+  --z: 1;
+  --ew: 100vw;
+  --eh: 100dvh;
 }
 
-/* ---- قائمة المنتظرين: أعمدة تتكيف مع العرض ---- */
-.h-wgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important}
-
-/* ---- الشاشات العريضة: عمودان ---- */
-html.wide .screen.h-home{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto auto auto auto;
-  grid-template-areas:"bar bar" "scene wait" "stats wait" "mode wait" "now wait" "nav nav";gap:6px 8px}
-html.wide .h-bar{grid-area:bar}
-html.wide .h-scene{grid-area:scene;min-height:0;margin:0 0 0 8px}
-html.wide .h-stats{grid-area:stats;margin:0 0 0 8px}
-html.wide .h-seg{grid-area:mode;margin:0 0 0 8px}
-html.wide .h-card{grid-area:now;margin:0 0 0 8px}
-html.wide .h-wbox{grid-area:wait;margin:0 8px 0 0;overflow:auto;max-height:100%}
-html.wide .h-nav{grid-area:nav}
-html.wide .h-hint{display:none}
-html.wide .h-nav button{height:46px}
-html.wide .h-nav i{display:inline;font-size:16px}
-html.wide #inv{display:grid;grid-template-columns:1fr 1fr;gap:0 8px;align-content:start}
-html.wide #inv>.iv-top,html.wide #inv>.iv-tabs,html.wide #inv>.iv-cart{grid-column:1/-1}
-
-/* ---- لمس مريح وحواف آمنة ---- */
-button{min-height:36px;touch-action:manipulation}
-.h-bar{padding-top:calc(8px + env(safe-area-inset-top,0px))}
-@media (hover:hover){button:hover{filter:brightness(1.07)}}
-/* ===== أزرار موحّدة + كروت الأدوية بدون تداخل ===== */
-.iv-d{
-  align-items:center;gap:8px;
-  height:auto;overflow:visible;
-}
-.iv-d>div{flex:1;min-width:0;overflow-wrap:anywhere}
-.iv-d b{display:block;font-size:13px;line-height:1.35}
-.iv-d small{font-size:11px;line-height:1.45}
-
-/* كل الأزرار نفس الحجم بالضبط */
-.iv-d button{
-  flex:none;
-  width:84px;min-width:84px;
-  height:38px;min-height:38px;
-  padding:0 4px;
-  font-size:12px;line-height:1.15;
-  white-space:normal;text-align:center;
-  display:flex;align-items:center;justify-content:center;
-  border-radius:11px;
+* {
+  box-sizing: border-box;
 }
 
-/* الشاشات العريضة: الصفوف تأخذ طول محتواها فقط */
-html.wide #inv{grid-auto-rows:max-content;align-items:start}
-html.wide #inv>.iv-d{margin-bottom:0}
-/* ===== منع التمرير الأفقي ===== */
-html,body{max-width:100%;overflow-x:hidden}
-#app{overflow-x:hidden!important}
-
-/* صندوق الأرفف: ما يتعدى عرض الشاشة ولا يتحرك يمين وشمال */
-html #app>#inv{
-  overflow-x:hidden;min-width:0;box-sizing:border-box;
-  overscroll-behavior-x:none;touch-action:pan-y;
-}
-#inv>*{min-width:0;max-width:100%}
-
-/* أعمدة الشبكة ما تتمدد بمحتواها */
-html.wide #inv{grid-template-columns:repeat(2,minmax(0,1fr))}
-/* ===== ترتيب الشبكة: بطاقات متساوية الارتفاع وفواصل منتظمة ===== */
-html.wide #inv{
-  grid-auto-rows:auto;
-  align-items:stretch;      /* البطاقتان في نفس الصف بنفس الطول */
-  align-content:start;
-  gap:8px;                  /* فاصل ثابت بين الصفوف والأعمدة */
-}
-html.wide #inv>.iv-d,
-#inv>.iv-d{margin-bottom:0}
-#inv:not(.x) .iv-d{margin-bottom:8px}
-html.wide #inv .iv-d{margin-bottom:0}
-
-/* اسم الشركة ينزل لسطر تاني بدل ما يتقطع بنقاط */
-.pxco{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
-.pxc{line-height:1.45}
-
-/* بطاقة السلة الثابتة: خلفية واضحة وما تغطي النص تحتها */
-.iv-cart{margin-bottom:8px;box-shadow:0 2px 10px #4c2a9233}
-/* ===== FINAL: أرفف الشاشات العريضة بـ flex بدل grid ===== */
-html.wide #inv{
-  display:flex!important;flex-direction:row;flex-wrap:wrap;
-  align-content:flex-start;align-items:stretch;gap:8px;
-}
-html.wide #inv>.iv-top,
-html.wide #inv>.iv-tabs,
-html.wide #inv>.iv-cart{flex:0 0 100%;width:100%;margin-bottom:0}
-html.wide #inv>.iv-d{
-  flex:0 0 calc(50% - 4px);width:calc(50% - 4px);
-  min-width:0;margin:0;height:auto;min-height:0;
-}
-/* ===== تنسيق الواجهة الرئيسية: ألوان متناسقة + ترتيب مريح ===== */
-
-/* الشريط العلوي: ما يتعدى الشاشة، والاسم يقصّر بنقاط لو ضاق المكان */
-html .h-bar{gap:6px}
-html .h-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
-html .h-lv,html .h-chip,html .h-ic{flex:none}
-
-/* بطاقة المستوى والسمعة: شريط صغير أسفل الصورة بدل ما يغطي الرفوف */
-html .h-lvcard{
-  top:auto;bottom:8px;left:8px;right:8px;width:auto;
-  display:flex;align-items:center;gap:10px;
-  padding:6px 12px;border-radius:14px;
-  font-size:11.5px;font-weight:bold;color:#3b2275;white-space:nowrap;
-  background:#ffffffee;box-shadow:0 2px 10px #3b227533;
-}
-html .h-lvcard .h-xp{flex:1;min-width:24px;height:7px;margin:0}
-html .h-lvcard .h-xp i{background:linear-gradient(90deg,#7c52d6,#a47cf0)}
-
-/* الإحصاءات: ثلاث بطاقات متساوية بنفس الألوان */
-html .h-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-html .h-st{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-height:64px;padding:8px 4px;
-  background:#fff;border:1.5px solid #e3dbfa;box-shadow:0 2px 8px #4c2a9214;
-}
-html .h-st span{white-space:normal;line-height:1.25;font-size:11px;color:#6f64a0}
-html .h-st b{font-size:20px;line-height:1.1;color:#3b2275}
-html .h-st.main{background:linear-gradient(135deg,#f6f2ff,#e6dcfb);border:2px solid #8a63e0}
-html .h-st.main span{color:#5b34ad}
-html .h-st.main b{font-size:24px;color:#4c2a92}
-
-/* المنتظرون: ألوان هادئة من نفس العائلة */
-html .h-wc small{color:#7a5fb8}
-html .h-pb i{background:linear-gradient(90deg,#f2b33d,#f5c566)}
-html .u1{background:#2a9d8f}
-html .u2{background:#e8962a}
-html .u3{background:#e11d48}
-
-/* الأزرار السفلية: رف الأدوية بنفس البنفسجي الأساسي، والباقي أبيض */
-html .h-nav button{background:#fff;color:#4c2a92;border:1.5px solid #e3dbfa;white-space:normal}
-html .h-nav button.hot{
-  background:linear-gradient(135deg,#7650cf,#4c2a92);color:#fff;border-color:transparent;
-  box-shadow:0 4px 12px #4c2a9255;
+html {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden !important;
+  overscroll-behavior: none;
 }
 
-/* الشاشات العريضة: هوامش متساوية على الجانبين (العمود الأيمن كان ملتصق بالحافة) */
-html.wide .h-scene,html.wide .h-stats,html.wide .h-seg,html.wide .h-card{margin:0 8px 0 0}
-html.wide .h-wbox{margin:0 0 0 8px;align-self:start}
-/* مربعات الإحصاءات: أصغر (بنفس الأولوية عشان تغلب القواعد اللي فوق) */
-html .h-stats{gap:5px}
-html .h-st{min-height:0;padding:4px 2px;gap:1px;border-radius:10px}
-html .h-st span{font-size:10px;line-height:1.2;white-space:nowrap}
-html .h-st b{font-size:14px;line-height:1.2}
-html .h-st.main{border-width:1.5px}
-html .h-st.main b{font-size:17px}
+body {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0 !important;
+  padding: 0;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: relative;
+  zoom: var(--z);
+  width: var(--ew) !important;
+  height: var(--eh) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  overflow-x: hidden !important;
+  box-shadow: none;
+  overscroll-behavior: none;
+}
+
+/* الشاشات الداخلية */
+#app > .screen {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* الشاشة الرئيسية */
+.screen.h-home {
+  min-height: 0;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* منع تمدد العناصر خارج الشاشة */
+#app * {
+  min-width: 0;
+}
+
+button {
+  min-height: 36px;
+  touch-action: manipulation;
+}
+
+/* المخزون والأرفف */
+html #app > #inv {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  zoom: 1;
+  box-sizing: border-box;
+  padding: 8px max(8px, calc((100% - 760px) / 2))
+    calc(8px + env(safe-area-inset-bottom, 0px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+#inv > * {
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+/* بطاقات الأدوية */
+.iv-d {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: auto;
+  min-height: 0;
+  margin-bottom: 8px;
+  overflow: visible;
+}
+
+.iv-d > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.iv-d b {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.iv-d small {
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.iv-d button {
+  flex: none;
+  width: 84px;
+  min-width: 84px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 4px;
+  font-size: 12px;
+  line-height: 1.15;
+  white-space: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+}
+
+/* السلة */
+.iv-cart {
+  margin-bottom: 8px;
+  box-shadow: 0 2px 10px #4c2a9233;
+}
+
+/* الشريط العلوي */
+.h-bar {
+  gap: 6px;
+  padding-top: calc(8px + env(safe-area-inset-top, 0px));
+}
+
+.h-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.h-lv,
+.h-chip,
+.h-ic {
+  flex: none;
+}
+
+/* بطاقة المستوى */
+.h-lvcard {
+  top: auto;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  width: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 14px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  background: #ffffffee;
+}
+
+.h-lvcard .h-xp {
+  flex: 1;
+  min-width: 24px;
+  height: 7px;
+  margin: 0;
+}
+
+/* الإحصاءات */
+.h-stats {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.h-st {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 0;
+  padding: 5px 2px;
+  border-radius: 10px;
+}
+
+.h-st span {
+  font-size: 10px;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.h-st b {
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.h-st.main b {
+  font-size: 19px;
+}
+
+/* قائمة المرضى */
+.h-wgrid {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important;
+}
+
+.h-wc small {
+  color: #7a5fb8;
+}
+
+/* الأزرار السفلية */
+.h-nav button {
+  white-space: normal;
+}
+
+.h-nav button.hot {
+  background: linear-gradient(135deg, #7650cf, #4c2a92);
+  color: #fff;
+}
+
+/* الهواتف الصغيرة */
+@media (max-width: 360px) {
+  .screen.h-home {
+    font-size: 11.5px;
+  }
+
+  .h-name {
+    font-size: 12px;
+  }
+
+  .h-chip {
+    padding: 2px 6px;
+    font-size: 11px;
+  }
+
+  .h-nav button {
+    font-size: 10px;
+  }
+}
+
+/* الشاشات الكبيرة والأفقية */
+@media (min-width: 700px) and (orientation: landscape) {
+  html.wide .screen.h-home {
+    display: grid;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto auto auto;
+    grid-template-areas:
+      "bar bar"
+      "scene wait"
+      "stats wait"
+      "mode wait"
+      "now wait"
+      "nav nav";
+    gap: 6px 8px;
+  }
+
+  html.wide .h-bar {
+    grid-area: bar;
+  }
+
+  html.wide .h-scene {
+    grid-area: scene;
+    min-height: 0;
+    margin: 0 8px 0 0;
+  }
+
+  html.wide .h-stats {
+    grid-area: stats;
+    margin: 0 8px 0 0;
+  }
+
+  html.wide .h-seg {
+    grid-area: mode;
+    margin: 0 8px 0 0;
+  }
+
+  html.wide .h-card {
+    grid-area: now;
+    margin: 0 8px 0 0;
+  }
+
+  html.wide .h-wbox {
+    grid-area: wait;
+    min-height: 0;
+    max-height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    margin: 0 0 0 8px;
+    align-self: stretch;
+    overscroll-behavior: contain;
+  }
+
+  html.wide .h-nav {
+    grid-area: nav;
+  }
+
+  html.wide .h-hint {
+    display: none;
+  }
+
+  html.wide .h-nav button {
+    height: 46px;
+  }
+
+  html.wide .h-nav i {
+    display: inline;
+    font-size: 16px;
+  }
+
+  html.wide #inv {
+    display: flex !important;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  html.wide #inv > .iv-top,
+  html.wide #inv > .iv-tabs,
+  html.wide #inv > .iv-cart {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+
+  html.wide #inv > .iv-d {
+    flex: 0 0 calc(50% - 4px);
+    width: calc(50% - 4px);
+    margin: 0;
+  }
+}
+
+/* منع الحركة الأفقية */
+html,
+body,
+#app {
+  max-width: 100%;
+  overflow-x: hidden !important;
+}
+
+.pxco {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+.pxc {
+  line-height: 1.45;
+}
+
+@media (hover: hover) {
+  button:hover {
+    filter: brightness(1.07);
+  }
+}
+
+/* ===== Pharmacy Shift - Final Responsive Fix ===== */
+
+/* استغلال مساحة الشاشة بدون تكبير أو قص المحتوى */
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden !important;
+}
+
+#app {
+  width: var(--ew, 100vw) !important;
+  height: var(--eh, 100dvh) !important;
+  max-width: none !important;
+  margin: 0 auto !important;
+  overflow: hidden !important;
+}
+
+/* شاشات الإضافة */
+#app .screen.cb,
+#app .screen.rp {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* محتوى النماذج */
+#app .cb-body,
+#app .rp-body {
+  width: 100% !important;
+  max-width: 900px !important;
+  margin: 0 auto !important;
+  padding: 12px clamp(10px, 2.5vw, 24px) !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+}
+
+/* بطاقات النماذج */
+#app .cb-sec {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: clamp(12px, 2vw, 20px) !important;
+  border-radius: 16px !important;
+  margin: 0 !important;
+}
+
+/* الحقول */
+#app .cb input,
+#app .cb textarea,
+#app .cb select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+
+#app .cb-row2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+#app .cb-sec > div {
+  min-width: 0;
+}
+
+/* أزرار الرفوف */
+#app .cb-shelf-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  gap: 10px !important;
+}
+
+#app .cb-shelf-card {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 76px !important;
+  white-space: normal !important;
+}
+
+/* قائمة الأدوية داخل الرف */
+#app .cb-medicine-list,
+#app .cb-chips {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+#app .cb-med {
+  width: 100% !important;
+}
+
+/* أزرار الحفظ أسفل النماذج */
+#app .rs-foot,
+#app .rp-foot {
+  width: 100% !important;
+  max-width: 900px !important;
+  margin: 0 auto !important;
+  padding: 10px clamp(10px, 2.5vw, 24px) calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  flex-shrink: 0 !important;
+}
+
+/* نافذة الإعدادات */
+#dlg {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  padding: max(12px, env(safe-area-inset-top)) 12px
+           max(12px, env(safe-area-inset-bottom)) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+#dlg .dl-card {
+  width: min(94vw, 560px) !important;
+  max-width: 560px !important;
+  max-height: 100% !important;
+  height: auto !important;
+  min-width: 0 !important;
+  margin: auto !important;
+  padding: clamp(14px, 3vw, 24px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box !important;
+}
+
+#dlg .cb-menu {
+  width: 100% !important;
+  min-width: 0 !important;
+  gap: 9px !important;
+}
+
+#dlg .cb-menu button {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 46px !important;
+  white-space: normal !important;
+  line-height: 1.5 !important;
+}
+
+/* شاشة المخزون */
+#app #inv {
+  width: 100% !important;
+  max-width: none !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 !important;
+  padding-left: max(10px, env(safe-area-inset-left)) !important;
+  padding-right: max(10px, env(safe-area-inset-right)) !important;
+}
+
+/* الأجهزة الصغيرة */
+@media (max-width: 380px) {
+  #app .cb-body,
+  #app .rp-body {
+    padding: 8px !important;
+  }
+
+  #app .cb-row2 {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  #app .cb-shelf-grid {
+    gap: 7px !important;
+  }
+
+  #app .cb-shelf-card {
+    min-height: 68px !important;
+    padding: 8px 5px !important;
+    font-size: 12px !important;
+  }
+
+  #dlg .dl-card {
+    width: 96vw !important;
+  }
+}
+
+/* الأجهزة اللوحية والشاشات الكبيرة */
+@media (min-width: 700px) {
+  #app .cb-body,
+  #app .rp-body {
+    max-width: 1000px !important;
+  }
+
+  #app .cb-shelf-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1100px) {
+  #app .cb-shelf-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
