@@ -187,4 +187,4 @@ interview = function () {
   chat.scrollTop = chat.scrollHeight;
 };
 
-home(); 
+home();
