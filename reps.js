@@ -1,3 +1,4 @@
+
 // ===== reps.js: مندوبو شركات الأدوية (يُحمّل بعد home.js و tutorial.js) =====
 document.head.insertAdjacentHTML('beforeend', '<style>.h-rep{background:#e4f4ee!important}.urg.ur{background:#2a7fb8}.rp{direction:rtl;background:#f1edfc}.rp-head{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fff;box-shadow:0 2px 8px #4c2a9218}.rp-head button{width:auto;padding:4px 12px}.rp-body{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;width:100%;max-width:560px;margin:0 auto}.rp-who{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 10px}.rp-who .ph{width:52px;height:52px;border-radius:14px;font-size:28px}.rp-who small{display:block;color:#6f64a0}.rb{max-width:86%;padding:8px 12px;border-radius:14px;font-size:13px;line-height:1.5}.rb.r{align-self:flex-start;background:#e6dcfb}.rb.m{align-self:flex-end;background:#fff;box-shadow:0 2px 8px #0001}.rp-foot{width:100%;max-width:560px;margin:0 auto;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}.rp-q{display:flex;flex-wrap:wrap;gap:5px}.rp-q button{width:auto;flex:1 1 45%;font-size:12px;font-weight:normal;padding:6px 4px}.rp-dec{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:6px}.rp-dec button{font-size:12px;padding:8px 2px}.rp-sum{background:#fff;border-radius:14px;padding:6px 12px;font-size:13px}.rp-step{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;margin:6px 0}.rp-step b{text-align:center;font-size:24px}.rp-warn{background:#fff4d6;border-radius:12px;padding:8px 10px;font-size:12.5px}.rp-bad{background:#fee2e2}</style>');
 
@@ -75,17 +76,37 @@ setInterval(() => {
   if (document.getElementById('dlg')) return;
   rpClock++;
   let ch = false;
-  if (repSpawned < repPlan && rpClock >= nextRepAt) { rpSpawn(); nextRepAt = rpClock + 50 + Math.floor(Math.random() * 40); ch = true; toast('💼 مندوب جديد وصل'); }
-  rpBack = rpBack.filter(b => { if (rpClock >= b.at) { reps.push(b.r); ch = true; toast('💼 ' + b.r.name + ' رجع'); return false; } return true; });
+  if (repSpawned < repPlan && rpClock >= nextRepAt) {
+    rpSpawn();
+    nextRepAt = rpClock + 50 + Math.floor(Math.random() * 40);
+    ch = true;
+    toast('💼 مندوب جديد وصل', 'rep');
+  }
+  rpBack = rpBack.filter(b => {
+    if (rpClock >= b.at) {
+      reps.push(b.r);
+      ch = true;
+      toast(b.r.name + ' رجع', 'rep');
+      return false;
+    }
+    return true;
+  });
   if (!G.train) for (let i = reps.length - 1; i >= 0; i--) {
     const r = reps[i];
     if (r === rpCur) continue;
     r.pat -= 100 / 150;
-    if (r.pat <= 0) { reps.splice(i, 1); toast('💼 ' + r.name + ' مشى'); ch = true; }
+    if (r.pat <= 0) {
+      reps.splice(i, 1);
+      toast(r.name + ' مشى', 'rep');
+      ch = true;
+    }
   }
   if (!app.querySelector('.h-home') || document.getElementById('inv')) return;
   if (ch) home();
-  else reps.forEach(r => { const e = app.querySelector('i[data-r="' + r.id + '"]'); if (e) e.style.width = r.pat + '%'; });
+  else reps.forEach(r => {
+    const e = app.querySelector('i[data-r="' + r.id + '"]');
+    if (e) e.style.width = r.pat + '%';
+  });
 }, 1000);
 
 // ---- عرض المندوبين داخل قائمة الانتظار ----
@@ -97,19 +118,35 @@ home = function () {
   g.querySelectorAll(':scope>div:not(.h-wc)').forEach(x => x.remove());
   g.insertAdjacentHTML('beforeend', reps.map(r => `<div class="h-wc h-rep" onclick="repOpen(${r.id})">${rpAv(r)}<div><b>${r.name}</b><small>${r.co}</small>
     <span class="urg ur">💼 مندوب</span>${G.train ? '' : `<div class="h-pb"><i data-r="${r.id}" style="width:${r.pat}%"></i></div>`}</div></div>`).join(''));
-  const wt = app.querySelector('.h-wt'); if (wt) wt.insertAdjacentHTML('beforeend', ' • 💼 ' + reps.length);
+  const wt = app.querySelector('.h-wt');
+  if (wt) wt.insertAdjacentHTML('beforeend', ' • 💼 ' + reps.length);
 };
 const _ndR = nextDay;
-nextDay = function () { _ndR(); reps = []; rpBack = []; rpUsed = []; repSpawned = 0; repPlan = 3 + Math.round(Math.random()); nextRepAt = rpClock + 40; home(); };
+nextDay = function () {
+  _ndR();
+  reps = [];
+  rpBack = [];
+  rpUsed = [];
+  repSpawned = 0;
+  repPlan = 3 + Math.round(Math.random());
+  nextRepAt = rpClock + 40;
+  home();
+};
 
 // ---- الدردشة مع المندوب ----
 function repOpen(id) {
   if (s) return toast('خلّص المريض الحالي أولاً');
-  rpCur = reps.find(r => r.id === id); if (!rpCur) return;
-  rpAsked = []; rpQty = 10;
+  rpCur = reps.find(r => r.id === id);
+  if (!rpCur) return;
+  rpAsked = [];
+  rpQty = 10;
   repScreen();
 }
-function repBack() { rpCur = null; rpAsked = []; home(); }
+function repBack() {
+  rpCur = null;
+  rpAsked = [];
+  home();
+}
 function repScreen() {
   const r = rpCur, b = (t, c) => `<div class="rb ${c}">${t}</div>`;
   const qs = RQ.map((q, i) => rpAsked.includes(i) ? '' : `<button class="alt" onclick="repAsk(${i})">${q.ask}</button>`).join('');
@@ -119,23 +156,32 @@ function repScreen() {
     <div class="rp-foot"><div class="rp-q">${qs}</div>
       <div class="rp-dec"><button class="green" onclick="repAccept()">✅ أقبل العرض</button>
         <button class="alt" onclick="repReject()">❌ أرفض</button><button class="alt" onclick="repLater()">⏳ وقت تاني</button></div></div></div>`);
-  const el = document.getElementById('rpb'); el.scrollTop = el.scrollHeight;
+  const el = document.getElementById('rpb');
+  el.scrollTop = el.scrollHeight;
 }
-function repAsk(i) { rpAsked.push(i); repScreen(); }
+function repAsk(i) {
+  rpAsked.push(i);
+  repScreen();
+}
 function repLater() {
   const r = rpCur;
   if (r.later >= 1) return toast('قال: ما بقدر أرجع تاني، قرر هسه');
   reps.splice(reps.indexOf(r), 1);
-  r.later = 1; r.pat = 100;
+  r.later = 1;
+  r.pat = 100;
   rpBack.push({ r, at: rpClock + 60 });
-  rpCur = null; rpAsked = [];
+  rpCur = null;
+  rpAsked = [];
   toast('⏳ ' + r.name + ' بيرجع بعد شوية');
   home();
 }
 
 // ---- اختيار الكمية ----
 function repAccept() { repQtyScreen(); }
-function repStep(n) { rpQty = Math.max(5, Math.min(50, rpQty + n)); repQtyScreen(); }
+function repStep(n) {
+  rpQty = Math.max(5, Math.min(50, rpQty + n));
+  repQtyScreen();
+}
 function repQtyScreen() {
   const r = rpCur, q = rpQty, total = q * r.cost;
   const free = r.bonusAt ? Math.floor(q / r.bonusAt) * r.bonus : 0, all = q + free, left = G.coins - total;
@@ -167,19 +213,28 @@ function repFinish(acc, qty) {
   if (acc) {
     G.coins -= total;
     let d = findDrug(r.did);
-    if (d) { d.stock += qty + free; if (r.v !== 'bad') d.cost = r.cost; }
-    else {
+    if (d) {
+      d.stock += qty + free;
+      if (r.v !== 'bad') d.cost = r.cost;
+    } else {
       d = { id: r.did, name: r.dn, strength: r.st, use: r.nw.use, price: r.price, cost: r.cost, stock: qty + free, color: r.nw.color, img: '' };
       d.img = boxImg(d);
-      drugs.push(d); (G.repDrugs = G.repDrugs || []).push(d);
-      if (r.nw.photo) { const im = new Image(); im.onload = () => { d.img = r.nw.photo; save(); }; im.src = r.nw.photo; }
+      drugs.push(d);
+      (G.repDrugs = G.repDrugs || []).push(d);
+      if (r.nw.photo) {
+        const im = new Image();
+        im.onload = () => { d.img = r.nw.photo; save(); };
+        im.src = r.nw.photo;
+      }
     }
     if (r.v === 'bad') G.rep = Math.max(0, (G.rep == null ? 80 : G.rep) - 10);
   }
-  const st = rpStat(); acc ? (st.acc++, st.spent += total) : st.rej++;
+  const st = rpStat();
+  acc ? (st.acc++, st.spent += total) : st.rej++;
   G.xp += score;
   reps.splice(reps.indexOf(r), 1);
-  rpCur = null; rpAsked = [];
+  rpCur = null;
+  rpAsked = [];
   save();
   const [icon, title, tone] = acc
     ? { good: ['🤝', 'صفقة موفقة', 'ok'], ok: ['👍', 'صفقة مقبولة', 'ok'], risky: ['⚠️', 'صفقة فيها مخاطرة', 'mid'], bad: ['⛔', 'صفقة خطرة', 'bad'] }[r.v]
@@ -203,11 +258,6 @@ report = function () {
   const row = (k, v) => `<div class="row"><span>${k}</span><b>${v}</b></div>`;
   const html = `<div class="panel">${row('💼 مندوبون وصلوا', st.seen)}${row('✅ صفقات قبلتها', st.acc)}${row('❌ عروض رفضتها', st.rej)}${row('📦 مشتريات المندوبين', st.spent + ' ج.س')}</div>`;
   const p = app.querySelector('.report .panel:not(.big):not(.cup)');
-  if (p) p.insertAdjacentHTML('afterend', html); else (app.querySelector('.report') || app).insertAdjacentHTML('beforeend', html);
+  if (p) p.insertAdjacentHTML('afterend', html);
+  else (app.querySelector('.report') || app).insertAdjacentHTML('beforeend', html);
 };
-
-// ---- المندوبون في جولة التوجيهات (قبل خطوة "جاهز؟") ----
-if (typeof TUT !== 'undefined') TUT.splice(TUT.length - 1, 0,
-  ['💼', 'مندوبو الشركات', 'خلال اليوم بيجيك 3 أو 4 مندوبين يعرضوا عليك أدوية. بيظهروا في قائمة المنتظرين بكرت أخضر 💼. اضغط عليهم وتكلم معاهم زي المرضى. لو مشغول خليهم يستنوا، أو قول <b>⏳ وقت تاني</b> (مرة واحدة).'],
-  ['🤝', 'اقبل ولا ارفض؟', 'اسأل عن <b>السعر والتسجيل الرسمي والصلاحية</b> قبل ما تقرر. الدواء غير المسجل أو قصير الصلاحية <b>فخ</b>! لو قبلت بتختار الكمية، وبتشوف التكلفة والعلب المجانية وهامشك.']);
- 
