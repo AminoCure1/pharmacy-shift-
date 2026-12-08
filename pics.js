@@ -1,7 +1,8 @@
 // pics.js — صور علب الأدوية + اسم الشركة + شارات الحمل/الأطفال. يُحمَّل في آخر الملفات
 // ضع صورة حقيقية باسم d_<id>.jpg (مثال: d_para.jpg) بجانب index.html وستحل محل الرسم تلقائياً
 (function () {
-  drugs.forEach(d => { d.str = d.str || d.strength || ''; d.strength = d.strength || d.str || ''; });
+  const SK = window.STR_KEY || 'str';
+  const S = d => String(d[SK] != null ? d[SK] : (d.str != null ? d.str : '')).trim();
   // ===== اسم الشركة: عدّله حسب ما عندك فعلاً في الصيدلية (القيم هنا تجريبية) =====
   const CO_DEFAULT = ['Amipharma', 'Elnile Pharma', 'Medical Union Pharma', 'Khartoum Pharma'];
   const CO = {                      // الاسم بأحرف صغيرة : الشركة
@@ -44,7 +45,7 @@
   const PG = { s: ['🤰 آمن نسبياً', '#1f7a58'], c: ['🤰 بحذر', '#c2680a'], a: ['🤰 تجنّب', '#c4264b'] };
 
   function metaOf(d) {
-    const t = (d.name + ' ' + d.str).toLowerCase();
+    const t = (d.name + ' ' + S(d)).toLowerCase();
     const m = META.find(x => x[0].test(t));
     let h = 0; for (const ch of d.name) h = (h * 31 + ch.charCodeAt(0)) % 997;
     const co = d.co || CO[d.name.toLowerCase()] || CO_DEFAULT[h % CO_DEFAULT.length];
@@ -55,7 +56,7 @@
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   function art(d) {
     const c = d.color || '#7650cf';
-    const n = esc(d.name.split('/')[0].slice(0, 12)), s = esc(String(d.str).slice(0, 12));
+    const n = esc(d.name.split('/')[0].slice(0, 12)), s = esc(S(d).slice(0, 12));
     const f = d.form || '';
     const defs = '<defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e4e0f1"/></linearGradient></defs>';
     let b;
@@ -93,19 +94,8 @@
   const pic = d => PH[d.id] ? 'd_' + d.id + '.jpg' : art(d);
 
   // ===== الإضافة على الشاشات تلقائياً =====
-    // ===== الإضافة على الشاشات تلقائياً =====
-  // اسم قصير للبطاقة: أول كلمة، والمركّبات تُختصر (Amox/Clav) وما زاد عن 11 حرف يُقطع بنقاط
-  const ABBR = { amoxicillin: 'Amox', clavulanate: 'Clav', chlorpheniramine: 'Chlorphen', hydroxide: 'Hydrox' };
-  function shortName(d) {
-    let n = d.name.split('/').map(p => { p = p.trim().split(' ')[0]; return ABBR[p.toLowerCase()] || p; }).join('/');
-    return n.length > 11 ? n.slice(0, 10) + '…' : n;
-  }
-  function shortStr(d) {
-    const s = String(d.str).replace(/\s+/g, ' ').trim();
-    return s.length > 11 ? s.slice(0, 10) + '…' : s;
-  }
   const norm = t => t.replace(/\s+/g, ' ').trim();
-  const byKey = () => { const m = {}; drugs.forEach(d => { m[norm(d.name + ' ' + d.str)] = d; }); return m; };
+  const byKey = () => { const m = {}; drugs.forEach(d => { m[norm(d.name + ' ' + S(d))] = d; }); return m; };
 
   function findCard(el) {                       // أقرب أب فيه خلفية وحواف دائرية = الكرت
     let p = el.parentElement;
@@ -115,6 +105,12 @@
     }
     return el.parentElement;
   }
+
+  // حجم الصورة يتناسب مع عرض الكرت (أصغر في الشاشات الضيقة وأكبر في العريضة)
+  const ro = window.ResizeObserver ? new ResizeObserver(es => es.forEach(e => {
+    const w = Math.round(Math.max(44, Math.min(72, e.target.clientWidth * 0.17)));
+    e.target.style.setProperty('--tw', w + 'px');
+  })) : null;
 
   function decorate() {
     const m = byKey();
@@ -128,13 +124,12 @@
       if (!card || card.querySelector(':scope > .pxt')) return;
       const x = metaOf(d), p = x.pg && PG[x.pg];
 
-      // البطاقة على الجانب (مكان الدائرة)
       card.classList.add('pxcard');
-      const tile = document.createElement('div'); tile.className = 'pxt'; tile.dir = 'ltr';
-       tile.innerHTML = '<img alt="" data-id="' + d.id + '" src="' + pic(d) + '">';
+      const tile = document.createElement('div'); tile.className = 'pxt';
+      tile.innerHTML = '<img alt="' + esc(d.name) + '" data-id="' + d.id + '" src="' + pic(d) + '">';   // صورة فقط بدون اسم
       card.appendChild(tile);
+      if (ro) ro.observe(card); else card.style.setProperty('--tw', '60px');
 
-      // سطر الشركة والشارات تحت اسم الدواء
       const s = document.createElement('small'); s.className = 'pxc';
       s.innerHTML = '<span class="pxco">🏭 ' + esc(x.co) + '</span>' +
         (p || x.kid ? '<span class="pxb">' + (p ? '<u style="color:' + p[1] + '">' + p[0] + '</u>' : '') + (x.kid ? '<u>👶 ' + esc(x.kid) + '</u>' : '') + '</span>' : '');
@@ -143,12 +138,10 @@
   }
 
   const st = document.createElement('style');
-    st.textContent =
-    ':root{--px:clamp(60px,17vw,96px)}' +
-    '.pxcard{position:relative!important;padding-left:calc(var(--px) + 18px)!important;min-height:calc(var(--px) + 16px)}' +
-    '.pxt{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:var(--px);padding:3px;border-radius:12px;background:#fff;border:1.5px solid #e0d8f5;box-shadow:0 1px 4px #4c2a9222;overflow:hidden;pointer-events:none}' +
-    '.pxt img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#f6f3fd;border-radius:9px}' +
-    '.pxt i{display:block;font-style:normal;font-size:9.5px;line-height:1.2;color:#6f64a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
+  st.textContent =
+    '.pxcard{position:relative!important;flex:none!important;height:auto!important;box-sizing:border-box;padding-left:calc(var(--tw,60px) + 18px)!important;min-height:calc(var(--tw,60px) + 16px)}' +
+    '.pxt{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:var(--tw,60px);height:var(--tw,60px);border-radius:12px;background:#fff;border:1.5px solid #e0d8f5;box-shadow:0 1px 4px #4c2a9222;overflow:hidden;pointer-events:none}' +
+    '.pxt img{display:block;width:100%;height:100%;object-fit:contain;background:#f6f3fd}' +
     '.pxc{display:block;font-size:10px;color:#6f64a0;margin-top:2px;line-height:1.5;max-width:100%}' +
     '.pxco{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
     '.pxb u{text-decoration:none;font-weight:bold;margin-left:8px;white-space:nowrap}';
