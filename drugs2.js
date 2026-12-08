@@ -1,6 +1,11 @@
 // drugs2.js — أدوية إضافية (أطفال + حمل + عامة). يُحمَّل بعد drugs.js
 // بيانات تجريبية: راجع الأسماء والتراكيز والأسعار قبل الاعتماد
 (function () {
+  // نكتشف اسم حقل التركيز في أدويتك الأصلية (مثلاً '500 mg') ونستعمله لكل الأدوية الجديدة
+  const ref = drugs.find(d => d.id === 'para') || drugs[0] || {};
+  let SK = 'str';
+  for (const k in ref) if (k !== 'name' && typeof ref[k] === 'string' && /^\d+(\.\d+)?\s*(mg|mcg|g|ml|%|iu)/i.test(ref[k].trim())) { SK = k; break; }
+  window.STR_KEY = SK;
   const add = [
     {id:'parasyr',  name:'Paracetamol',    str:'120 mg/5 ml', form:'شراب',  use:'خافض حرارة ومسكن للأطفال', price:900,  cost:650,  stock:12, color:'#38bdf8'},
     {id:'paradrop', name:'Paracetamol',    str:'100 mg/ml',   form:'نقط',   use:'خافض حرارة للرضع',          price:800,  cost:560,  stock:10, color:'#0ea5e9'},
@@ -23,5 +28,5 @@
     {id:'vitd',     name:'Vitamin D3',     str:'drops',       form:'نقط',   use:'فيتامين د للرضع',           price:1100, cost:800,  stock:10, color:'#facc15'},
     {id:'mvsyr',    name:'Multivitamin',   str:'syrup',       form:'شراب',  use:'فيتامينات للأطفال',         price:1000, cost:700,  stock:10, color:'#fb7185'}
   ];
-  add.forEach(n => { if (!drugs.some(d => d.id === n.id)) drugs.push(n); });
+  add.forEach(n => { n[SK] = n.str; if (!drugs.some(d => d.id === n.id)) drugs.push(n); });
 })();
