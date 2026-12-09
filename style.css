@@ -211,3 +211,51 @@ img.box{width:100%;object-fit:contain;border:0}
     padding: 24px;
   }
 }
+/* ===== ضبط نافذة الإعدادات لجميع أحجام الشاشات ===== */
+#dlg {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  min-height: 100dvh;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 12px !important;
+  box-sizing: border-box !important;
+}
+
+#dlg > * {
+  width: 100% !important;
+  max-width: 560px !important;
+  max-height: calc(100dvh - 24px) !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+}
+
+#dlg .cb-menu {
+  width: 100% !important;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+}
+
+#dlg .cb-menu button {
+  width: 100% !important;
+  margin: 0 !important;
+  flex-shrink: 0;
+}
+
+@media (max-width: 380px) {
+  #dlg {
+    padding: 8px !important;
+  }
+
+  #dlg > * {
+    max-height: calc(100dvh - 16px) !important;
+  }
+
+  #dlg .cb-menu {
+    gap: 8px;
+  }
+}
