@@ -81,7 +81,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 #toast.rep-leave .t-ic{background:#fff1df}
 </style>`);
 
-document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="responsive.css?v=5">');
+document.head.insertAdjacentHTML('beforeend', '<link rel="stylesheet" href="responsive.css?v=6">');
 
 (() => {
   const m = document.querySelector('meta[name=viewport]');
