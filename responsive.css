@@ -589,3 +589,31 @@ html, body {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
+/* ===== إصلاح محاذاة النوافذ (ضعه في آخر responsive.css) ===== */
+#app > #dlg,
+#dlg {
+  margin: 0 !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  box-sizing: border-box !important;
+}
+
+/* البطاقات (الإعدادات، المطوّر، التأكيد، التوجيهات): في النص وبعرض مريح */
+#dlg > .dl-card,
+#dlg > .dev-card {
+  width: min(92%, 440px) !important;
+  max-width: 440px !important;
+  max-height: 100% !important;
+  margin: auto !important;
+  box-sizing: border-box !important;
+}
+
+/* التوجيهات: البطاقة ثابتة والنص هو اللي يتحرك لو الشاشة قصيرة */
+#dlg > .dl-card.tut {
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+}
