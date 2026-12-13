@@ -1,12 +1,12 @@
 // sw.js — يخزّن اللعبة على الجهاز لتعمل بدون إنترنت
-const V = 'pl-v5';   // غيّر الرقم (v3, v4...) كلما أضفت ملفات جديدة للقائمة
+const V = 'pl-v6';   // غيّر الرقم (v3, v4...) كلما أضفت ملفات جديدة للقائمة
 
 const FILES = [
   './', 'index.html', 'manifest.json',
   'style.css', 'home.css', 'responsive.css',
   'drugs.js', 'drugs2.js', 'cases.js', 'game.js', 'shop.js', 'app.js', 'ui.js',
   'home.js', 'cases2.js', 'rules.js', 'rx-data.js', 'rx.js',
-  'tutorial.js', 'reps.js', 'cart.js', 'shelves.js', 'pics.js','rxfab.js', 'casebuilder.js' ,'builder.js', 'fridge.js' ,'./share.js',
+  'tutorial.js', 'reps.js', 'cart.js', 'shelves.js', 'pics.js','rxfab.js', 'casebuilder.js' ,'builder.js', 'fridge.js' ,'./share.js', 'layout.css',
   'p1.jpg', 'p2.jpg', 'p3.jpg', 'p4.jpg', 'p5.jpg', 'p6.jpg', 'p7.jpg', 'p8.jpg', 'p9.jpg', 'p10.jpg', 'p11.jpg',
   'pharmacy.jpg', 'rx1.jpg', 'vitc.jpg',
   'r1.jpg', 'r2.jpg', 'r3.jpg', 'r4.jpg', 'r5.jpg', 'r6.jpg', 'r7.jpg', 'p12.jpg' , 'p22.jpg',
