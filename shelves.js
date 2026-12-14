@@ -504,3 +504,110 @@ saveShelves();
   }
 
 })();
+
+/* ===== Desktop Mouse Drag for Pharmacy Shelves ===== */
+(function () {
+  if (window.__shelfMouseDragReady) return;
+  window.__shelfMouseDragReady = true;
+
+  let bar = null;
+  let startX = 0;
+  let startScroll = 0;
+  let moved = false;
+  let dragging = false;
+
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+
+    const target = e.target.closest('.sh-bar');
+    if (!target) return;
+
+    bar = target;
+    startX = e.clientX;
+    startScroll = bar.scrollLeft;
+    moved = false;
+    dragging = true;
+
+    bar.classList.add('mouse-dragging');
+  });
+
+  document.addEventListener('pointermove', function (e) {
+    if (!dragging || !bar) return;
+
+    const distance = e.clientX - startX;
+
+    if (Math.abs(distance) > 4) {
+      moved = true;
+    }
+
+    if (moved) {
+      e.preventDefault();
+      bar.scrollLeft = startScroll - distance;
+    }
+  }, { passive: false });
+
+  function stopDrag() {
+    if (!dragging) return;
+
+    dragging = false;
+
+    if (bar) {
+      bar.classList.remove('mouse-dragging');
+
+      if (moved) {
+        bar.dataset.dragMoved = '1';
+        setTimeout(function () {
+          if (bar) delete bar.dataset.dragMoved;
+        }, 100);
+      }
+    }
+
+    bar = null;
+  }
+
+  document.addEventListener('pointerup', stopDrag);
+  document.addEventListener('pointercancel', stopDrag);
+
+  // منع فتح الرف عند انتهاء السحب
+  document.addEventListener('click', function (e) {
+    const target = e.target.closest('.sh-bar');
+    if (target && target.dataset.dragMoved === '1') {
+      e.preventDefault();
+      e.stopPropagation();
+      delete target.dataset.dragMoved;
+    }
+  }, true);
+
+  // عجلة الماوس تحرك الرف أفقياً
+  document.addEventListener('wheel', function (e) {
+    const target = e.target.closest('.sh-bar');
+    if (!target) return;
+
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      target.scrollLeft += e.deltaY;
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // شكل مؤشر الماوس
+  const style = document.createElement('style');
+  style.textContent = `
+    .sh-bar {
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-x;
+    }
+
+    .sh-bar.mouse-dragging {
+      cursor: grabbing !important;
+      scroll-behavior: auto !important;
+    }
+
+    .sh-bar.mouse-dragging * {
+      user-select: none !important;
+      -webkit-user-select: none !important;
+    }
+  `;
+  document.head.appendChild(style);
+})();
