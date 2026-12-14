@@ -268,7 +268,7 @@
 
     const file = new File(
       [blob],
-      'Pharmacy-Legends-Share.json',
+      'Pharmacy-Shift-Share.json',
       { type: 'application/json' }
     );
 
