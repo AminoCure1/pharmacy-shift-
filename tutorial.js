@@ -34,7 +34,7 @@ function drawTut(i) {
   d.innerHTML = `<div class="dl-card tut"><div class="dl-ic">${ic}</div><h3>${t}</h3><p>${tx}</p>
     <div class="tut-dots">${TUT.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
     <div class="dl-btns">${i ? `<button class="alt" onclick="tutorial(${i - 1})">‹ السابق</button>` : '<button class="alt" onclick="endTut()">تخطي</button>'}
-    <button onclick="${last ? 'endTut()' : `tutorial(${i + 1})`}">${last ? '🚀 ابدأ اللعب' : 'التالي ›'}</button></div></div>`;
+    <button onclick="${last ? 'endTut()' : `tutorial(${i + 1})`}">${last ? '🚀 ابدأ التطبيق ' : 'التالي ›'}</button></div></div>`;
   app.appendChild(d);
 }
 
