@@ -128,7 +128,7 @@
     if (keepFocus) { const i = document.getElementById('deq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   };
 
-  // ---------- أزرار الدخول: شاشة الأدوية + ⚙️ الإعدادات ----------
+  // ---------- زر التعديل في أعلى شاشة الأدوية ----------
   const _inv = inv;
   inv = function () {
     _inv.apply(this, arguments);
@@ -138,13 +138,5 @@
       b.onclick = () => DE.list('');
       top.insertBefore(b, top.lastElementChild);
     }
-  };
-  const _set = settings;
-  settings = function () {
-    _set.apply(this, arguments);
-    const m = document.querySelector('#dlg .cb-menu'); if (!m || m.querySelector('.de-mb')) return;
-    const b = document.createElement('button'); b.className = 'alt de-mb'; b.textContent = '✏️ تعديل وحذف الأدوية'; b.onclick = () => DE.list('');
-    const t = [...m.children].find(x => /إضافة دواء|DB\.new/.test((x.getAttribute('onclick') || '') + x.textContent));
-    t ? t.insertAdjacentElement('afterend', b) : m.insertBefore(b, m.firstChild);
   };
 })();
